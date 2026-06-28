@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Narrative Field Architecture v4.0 — an AI NPC cognition system that models NPC memory as a **vector space → narrative graph → belief field**. NPCs remember experiences as narrative fragments connected by typed edges, with composite abstraction scoring, dynamic attention, and a numerical belief-strength layer.
+Narrative Field Architecture v7.0 — an AI NPC cognition system that models NPC memory as a **vector space → narrative graph → belief field**. NPCs remember experiences as narrative fragments connected by typed edges, with composite abstraction scoring, dynamic attention, a numerical belief-strength layer, first-class goal fragments, and context-modulated spreading activation. (CLAUDE.md notes v4.0-origin sections inline; the running code is the `narrative_field_7/` package.)
 
 ## Version History (see `archive/`)
 
@@ -72,7 +72,7 @@ Layered memory system:
 
 ### Edge Types
 
-`supports` / `causes` / `contradicts` (treated undirected on query + write) / `generalizes` (concrete→abstract).
+`supports` / `causes` / `contradicts` (treated undirected on query + write) / `generalizes` (concrete→abstract) / `motivates` (belief→goal; **does not participate in ordinary narrative reasoning** — only drives goal-strength derivation).
 
 Re-adding an existing edge increments weight (+0.2, cap 3.0). `contradicts` merges reverse-direction edges (no bidirectional dilution).
 
@@ -97,7 +97,19 @@ attention = relevance
           × (1 + recency_bonus)            # rehearsal: recently-activated easier to recall
 ```
 
-Trauma (high `|emotional_weight|`) now surfaces first — memory drives emotion, not just the system-prompt tension block.
+Trauma (high `|emotional_weight|`) surfaces first — memory drives emotion, not just the system-prompt tension block.
+
+### Context-Modulated Spreading Activation (v7.0 new)
+
+During graph expansion the activation score is modulated by the current narrative context (mood-congruent retrieval + semantic locality), not just raw similarity:
+
+```
+final_score = raw_score × emo_modulation × sem_alignment
+emo_modulation = clamp(1 + 0.6·emotional_tone·target_emo, 0.4, 1.6)   # mood-congruent
+sem_alignment  = closeness to context.semantic_center                 # focal locality
+```
+
+`NarrativeContext` carries `emotional_tone` and `semantic_center`; see `context.py` (`emo_modulation` / `sem_alignment`). Coefficients live under `modulation` / `graph_expand` in `settings.json`.
 
 ### Core Principle: LLM provides NO numbers
 
@@ -108,11 +120,15 @@ Only `confidence` (an LLM self-report on its own edge judgment) is LLM-assigned.
 - `emotional_weight` — derived from the event's edge direction toward beliefs. All high-level fragments are "beliefs" — `seed`/`pattern` (positive) and `contradiction`/`tension` (negative/ambivalent). `supports`/`generalizes` → positive belief = positive emotion; → negative belief = negative emotion (endorsing betrayal); `contradicts` → reverses the target belief's polarity. Magnitude = `tanh(Σ sign·(0.3 + 0.7·belief_strength))`. Emotion is an **emergent collision** between event and belief, not an intrinsic event property.
 - `strength` (belief) — `clamp(0.5 + 0.15·Σ linked_events.emotional_weight)`, applies to all belief types (seed/pattern/contradiction/tension)
 
-`emotional_weight` and `strength` form a closed loop, converging over multiple `sleep` cycles. `seed()` accepts only `content`/`abstraction_score`/`strength` — never importance/emotional_weight.
+`emotional_weight` and `strength` form a closed loop, converging over multiple `sleep` cycles.
 
 ### Belief Strength Layer (v4.0 new)
 
 `seed`/`pattern` fragments carry a `strength` scalar (0–1, default 0.5). Updated during `reorganize` from the net emotional_weight of linked events (see principle above). `>0.6` leans commit, `<0.4` leans doubt, between = conflict zone. This drives "serve wine vs grip knife" **without depending on the abstraction layer**.
+
+### Goal Fragments (v7.0 new — Goal as First-Class Citizen)
+
+`goal` fragments (◎) are **will-vectors, not facts**: they carry a `valence` of `pursue` or `avoid` and a `strength` scalar. Goal strength is structure-derived from `motivates` incoming edges — a goal's strength = net sign-weighted strength of the beliefs motivating it. `pursue` goals are driven by positive (seed/pattern) beliefs; `avoid` goals by negative (contradiction/tension) beliefs (signs flip per `goal_strength.opposing_sign`). Goals do **not** serve as归纳-sources or contradiction references; they enter the graph only via `motivates`. Step 8 of `reorganize` (`_update_goal_strengths`) recomputes goal strength each sleep.
 
 ### Decay & Forgetting (v4.0 complete)
 
@@ -127,7 +143,7 @@ Fragment decay closes the loop with `last_activated` (finally used): being activ
 
 **OnlineLoop** (`perceive`): semantic activation (attention-ranked) → graph expansion up `generalizes` → `contradicts` detection with **real-time writeback** (+0.1 weight reinforcement) → context with labels → tension block injected on conflict → belief-strength summary → LLM JSON response.
 
-**OfflineLoop** (`sleep`): `compress_and_store` (with fragment dedup) → `extract_edges` (confidence ≥ 0.80, LLM gives direction, code only corrects illegal direction — no cold-start deadlock) → `reorganize` (incremental Graph Locality, pattern freezing, composite score update, importance derived from in-degree, belief strength update) → `decay`.
+**OfflineLoop** (`sleep`): `compress_and_store` (with fragment dedup) → `extract_edges` (confidence ≥ 0.80, LLM gives direction, code only corrects illegal direction — no cold-start deadlock) → `reorganize` (8 steps: focal set → batch edge extraction → pattern generation → abstraction_score synthesis → importance derivation → emotional_weight derivation → belief-strength update with chain propagation → **goal-strength update via `motivates`**) → `reconsolidate` (Memory Reconsolidation — reinterprets fresh raw experiences under the current narrative frame; LLM may return `reconsolidated:false` if confidence < 0.75) → `decay`. `auto_sleep_every` (default 5) auto-triggers one `sleep` after every N `perceive` calls.
 
 `_last_reorganize` persisted in SQLite `meta` table — restarts do not collapse to full-scan.
 
@@ -136,18 +152,30 @@ Fragment decay closes the loop with `last_activated` (finally used): being activ
 ```python
 npc = NarrativeFieldAgent("NPC Name", api_key, db_path="./db")
 npc.seed(content, abstraction_score, importance, emotional_weight, strength)
-npc.seed_edge(src_id, tgt_id, relation, weight)
+npc.seed_goal(content, valence="pursue"|"avoid", strength=0.5)   # v7.0 goal fragment
+npc.seed_edge(src_id, tgt_id, relation, weight)                  # relation may be "motivates"
 npc.perceive(scene) → dict   # real-time: response + conflict info + top_activated
-npc.sleep(days=1.0)          # offline: compress → edges → reorganize → decay
+npc.sleep(days=1.0)          # offline: compress → edges → reorganize → reconsolidate → decay
 npc.dump()                   # print field state (abs/imp/emo/strength per fragment)
 ```
 
+`seed()` accepts only `content`/`abstraction_score`/`strength` — never importance/emotional_weight (those are structure-derived). `seed_goal()` injects a will-vector goal; pair it with `seed_edge(belief_id, goal_id, "motivates")` to give it structure-derived strength.
+
 ### Fragment Types
 
-`seed` (◇) / `pattern` (◆) / `contradiction` (⚡) / `tension` (〰) / `neutral` (·). Pattern freezing: only `neutral`/`seed` may be归纳-sources; high-level beliefs only serve as contradiction references — prevents pattern→pattern recursion. All fragments coexist as competitors; old narratives are never overwritten.
+`seed` (◇) / `pattern` (◆) / `contradiction` (⚡) / `tension` (〰) / `goal` (◎) / `neutral` (·). Pattern freezing: only `neutral`/`seed` may be归纳-sources; high-level beliefs only serve as contradiction references — prevents pattern→pattern recursion. All fragments coexist as competitors; old narratives are never overwritten.
 
 ## Known Limitations / Future Work (from REFACTOR.md)
 
-- `reconsolidate()` is a skeleton (logged TODO), not wired into `sleep`.
+- `reconsolidate()` is now wired into `sleep` (v7.0); it reinterprets only the `reconsolidate_per_sleep` (default 4) freshest raw experiences per cycle to bound LLM cost, and skips any whose reconsolidation confidence < 0.75.
 - Concept Graph (semantic→episodic activation) is the correct long-term direction but deferred until the current layers are stabilized.
 - `emotional_weight` is derived from the event's edges toward beliefs, so a freshly-seeded event with no edges yet has emo=0 until the first `sleep`. This is intended (emotion emerges from collision), but means the first `perceive` before any `sleep` relies on pure relevance.
+- **Encoding Hallucination** (open): `compress_and_store()` compresses Experience→Fragment with **no Narrative Field participation** — the LLM sees only raw text, so it can fabricate claims ("我是老板女儿的父亲") that then pollute all downstream Belief/Goal. Worse than response hallucusion because errors persist. Unlike `reconsolidate()` (which already grounds in `activate` neighbors + belief context + a `grounded_in` Confabulation Guard + confidence floor), compression has none of these. Remediation path (L1 grounding-port → L2 iterative convergence → L3 least-revision / Narrative Constraint Engine) is documented in `docs/essays/_action-encoding-hallucination.md`; **L2 is explicitly unresolved** (its convergence criterion depends on L3's cost metric; iteration ≠ reusing the online Focus system, which is stateless single-pass). The defining discipline still holds: any fix must keep numbers structure-derived, LLM gives only candidates + confidence.
+
+## Reference Docs
+
+- `docs/` — structured design docs (01-design-philosophy … 09-development-guide); consult before deep changes. These are **descriptive and source-verified** (formulas ↔ code 1:1, defaults annotated).
+- `docs/essays/` — **thinking/方向沉淀**, distinct from `docs/`: conceptual, may describe work not yet implemented, not guaranteed source-accurate. Contains the encoding-hallucination action doc (`_action-encoding-hallucination.md`).
+- `archive/` — v2–v4 history (see Version History above).
+- `narrative_field_7.0.py` — legacy v7.0 monolith at repo root, **superseded by the `narrative_field_7/` package**; do not edit.
+- `settings.example.json` — full tunable-parameter template with inline comments; copy to `settings.json`. Every knob maps 1:1 to a `config.py` dataclass field.

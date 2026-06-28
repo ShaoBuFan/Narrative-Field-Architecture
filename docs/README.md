@@ -15,6 +15,7 @@
 | 07 | [前端](07-frontend.md) | React 架构、组件、SSE 消费、图谱可视化 | 前端开发 |
 | 08 | [版本演进](08-version-evolution.md) | v2→v7 演进脉络、各版本设计决策 | 想理解设计来由 |
 | 09 | [开发指南](09-development-guide.md) | 环境/运行/测试/配置/扩展点/已知限制 | 想动手改代码 |
+| 10 | [编码幻觉与叙事收敛](10-encoding-hallucination-and-narrative-convergence.md) | 编码幻觉问题、Focus 参与编码、迭代收敛、最小修订原则、一致性压力 | 想理解认知收敛方向 |
 
 ## 推荐阅读路径
 
@@ -35,8 +36,9 @@
 
 ### 理解设计来由
 1. [08 版本演进](08-version-evolution.md) —— 为什么这么设计
-2. [`PAPER.md`](../PAPER.md) / [`archive/README_v2_design.md`](../archive/README_v2_design.md) —— 理论源头
-3. [`REFACTOR.md`](../REFACTOR.md) / [`archive/ANALYSIS.md`](../archive/ANALYSIS.md) —— v4.0 重构依据
+2. [10 编码幻觉与叙事收敛](10-encoding-hallucination-and-narrative-convergence.md) —— 编码阶段幻觉与未来收敛机制构想
+3. [`PAPER.md`](../PAPER.md) / [`archive/README_v2_design.md`](../archive/README_v2_design.md) —— 理论源头
+4. [`REFACTOR.md`](../REFACTOR.md) / [`archive/ANALYSIS.md`](../archive/ANALYSIS.md) —— v4.0 重构依据
 
 ## 核心概念速查
 
