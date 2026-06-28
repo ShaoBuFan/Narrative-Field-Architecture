@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/components/chatpanel.tsx","./src/components/cognitionpanel.tsx","./src/components/cognitivegraph.tsx","./src/components/messagebubble.tsx","./src/components/npcpanel.tsx","./src/components/saveselect.tsx","./src/hooks/usenpc.ts"],"version":"5.9.3"}

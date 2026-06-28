@@ -25,6 +25,7 @@ venv/
 # ── 前端 ──
 web/node_modules/
 web/dist/
+web/tsconfig.tsbuildinfo
 
 # ── IDE / OS ──
 .vscode/
