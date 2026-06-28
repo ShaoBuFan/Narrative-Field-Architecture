@@ -7,7 +7,7 @@ FastAPI 服务层：把认知引擎暴露为 REST + SSE API，供 React 前端�
   自动 sleep 在 done 前由服务层处理（前端无需管 round_count）。
 
 开发：Vite :5173 代理 /api → 本服务 :8000（CORS 允许 localhost:5173）。
-生产：挂 web/dist 于 /（SPA）。
+生产：挂 frontend/dist 于 /（SPA）。
 """
 
 import asyncio
@@ -401,7 +401,7 @@ async def import_save(file: UploadFile = File(...)):
 # 生产环境：挂载 React 构建产物（SPA）
 # ══════════════════════════════════════════════════════════════
 
-_WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
+_WEB_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
 if _WEB_DIST.exists():
     from fastapi.staticfiles import StaticFiles
 

@@ -231,7 +231,7 @@ def chat_turn(text, session):
 
 def build_ui() -> gr.Blocks:
     # vis-network 作为静态文件由 gradio 服务（浏览器经 /file= 加载）
-    gr.set_static_paths(paths=["narrative_field_7/static"])
+    gr.set_static_paths(paths=["backend/narrative_field_7/static"])
     with gr.Blocks(title="AiNPC 叙事场", js=coggraph.LOADER_JS) as demo:
         gr.Markdown("# AiNPC — 叙事场交互\n"
                     "模板生成 NPC，聊天驱动感知，按轮次自动睡眠整合。"

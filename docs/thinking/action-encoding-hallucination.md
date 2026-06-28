@@ -2,11 +2,11 @@
 
 > 本文件为行动文档(留存参考),代码暂不改动。落地时机与节奏由后续决定。
 >
-> 性质:思考沉淀类文档,描述方向与构想,**不保证与当前代码一致**。与 `docs/01-09` 描述性文档(与源码 1:1 核对)区分。
+> 性质:思考沉淀类文档,描述方向与构想,**不保证与当前代码一致**。与 `docs/design/01-09` 描述性文档(与源码 1:1 核对)区分。
 
 ## 1. 背景与问题
 
-[`10-encoding-hallucination-and-narrative-convergence.md`](./10-encoding-hallucination-and-narrative-convergence.md) 提出编码幻觉(Encoding Hallucination):当前 `compress_and_store()`(`narrative_field_7/offline.py:57-93`)在压缩 Experience→Fragment 时,LLM 只看 raw 经历、无任何叙事场参与,会把"老板女儿怎么样"错编成"我是老板女儿的父亲"并写入长期记忆,污染后续所有 Belief/Goal/Planning。这比回答阶段的幻觉更严重——错误一旦入库即成为认知基础。
+[`10-encoding-hallucination-and-narrative-convergence.md`](./10-encoding-hallucination-and-narrative-convergence.md) 提出编码幻觉(Encoding Hallucination):当前 `compress_and_store()`(`backend/narrative_field_7/offline.py:57-93`)在压缩 Experience→Fragment 时,LLM 只看 raw 经历、无任何叙事场参与,会把"老板女儿怎么样"错编成"我是老板女儿的父亲"并写入长期记忆,污染后续所有 Belief/Goal/Planning。这比回答阶段的幻觉更严重——错误一旦入库即成为认知基础。
 
 文档给出的解法是分层的:
 1. 让 Narrative Field 参与编码(Focus 激活 → 拼上下文 → LLM 压缩);
@@ -45,7 +45,7 @@ L1 grounding 移植   →   L2 迭代收敛   →   L3 最小修订 / Narrative 
 
 ### 4.1 改动文件
 
-**`narrative_field_7/offline.py`** — 重写 `compress_and_store()` 主体,新增私有 grounding 辅助:
+**`backend/narrative_field_7/offline.py`** — 重写 `compress_and_store()` 主体,新增私有 grounding 辅助:
 - 压缩前:`activate(buffer_text, top_k=CONFIG.encoding.activate_top_k, write_recency=False)` 拉叙事近邻;`get_by_type(["seed","pattern","contradiction","tension"], limit)` 拉信念框架(照搬 reconsolidate offline.py:565-566)。
 - prompt 三段化:原始经历 + 叙事近邻(标注 `[id[:8]|type|abs=…] content`) + 信念框架。照搬 reconsolidate prompt 结构(offline.py:610-616)。
 - 要求 LLM 返回 `{"fragments":[{"content","grounded_in":[...],"confidence":...}]}`。
@@ -54,7 +54,7 @@ L1 grounding 移植   →   L2 迭代收敛   →   L3 最小修订 / Narrative 
 - 保留现有 `find_similar` 去重(offline.py:80)与异常 fallback(offline.py:86-90)。
 - 冷启动(activate 返回 `[]`):退化为无上下文压缩,行为不破坏。
 
-**`narrative_field_7/config.py`** + **`settings.example.json`** — 新增 `encoding` 配置组(dataclass + JSON 1:1,照搬 config.py:144-162 模式):
+**`backend/narrative_field_7/config.py`** + **`backend/settings.example.json`** — 新增 `encoding` 配置组(dataclass + JSON 1:1,照搬 config.py:144-162 模式):
 - `activate_top_k`(默认 6)
 - `confidence_floor`(默认 0.75,复用 archive 语义)
 - `belief_context_limit`(默认 10)
@@ -126,33 +126,25 @@ cost = w1·新增碎片数 + w2·翻转信念极性数 + w3·新增边数
 
 ## 6. 文档分类
 
-用户决定:构想类与描述性文档分目录。
+> 本节原为"构想 vs 描述性"二分提案(移入 `docs/essays/`)。**已落地为更细的五类划分**,本文件与第 10 篇现位于 `docs/thinking/`。五类总览见 [`../README.md`](../README.md):
 
-### 6.1 改动
+- `docs/design/` —— 传统设计文档(描述性,与源码 1:1 核对,标默认值)。
+- `docs/thinking/` —— 思考沉淀,描述方向与构想,可能尚未实现,不保证与当前代码一致(本文件所在)。
+- `docs/settled/` —— 已落定的事实清单与重构决策。
+- `docs/discussion/` —— 设计评审与讨论记录。
+- `docs/open-problems/` —— 未解决的关键问题(编码幻觉见此处)。
 
-1. **移动**:`docs/10-encoding-hallucination-and-narrative-convergence.md` → `docs/essays/10-encoding-hallucination-and-narrative-convergence.md`(新建 `docs/essays/`)。
-2. **原始稿**:`docs/1.md`(未整理原稿)一并移入 `docs/essays/` 存档,README 注明其为原稿。
-3. **`docs/README.md`** 改造:
-   - 文档导航表保留 01-09(描述性)。
-   - 新增「思考沉淀(essays/)」分区,列出第10篇,注明性质:构想/方向性文档,非源码核对。
-   - 阅读路径中第10篇链接指向 `essays/10-...md`。
-4. **`CLAUDE.md`**「Reference Docs」段:第10篇路径更新为 `docs/essays/`。
-5. **memory** `encoding-hallucination-design.md`:路径引用同步更新。
-
-### 6.2 性质边界(写入 essays/ 说明)
-
-- `docs/01-09`:描述性,与源码 1:1 核对,标默认值。
-- `docs/essays/`:开发思考沉淀,描述方向与构想,可能尚未实现,不保证与当前代码一致。
+性质边界:`design/` 描述性(与源码一致);`thinking/` 是构想(可能与源码不一致),勿混。
 
 ---
 
 ## 7. 验证(落地时执行)
 
-1. `python _smoke7.py` — 认知引擎纯逻辑回归,L1 改造后必须仍通过。
+1. `python backend/_smoke7.py` — 认知引擎纯逻辑回归,L1 改造后必须仍通过。
 2. 编码幻觉用例:构造"老板女儿"场景,seed 相关信念后 perceive+sleep,验证压缩结果不再凭空生成"我是父亲";检查 `grounded_in` 验证生效(故意喂无依据经历,确认候选被丢弃走 fallback)。
 3. 冷启动:空 NPC 首次 perceive+sleep 不报错、能正常压缩(退化路径)。
 4. 配置回退:删除 `settings.json` 的 `encoding` 段,确认 dataclass 默认值生效。
-5. 文档:`docs/essays/` 链接在 README 与 CLAUDE.md 中可达。
+5. 文档:`docs/thinking/` 链接在 README 与 CLAUDE.md 中可达。
 
 ---
 

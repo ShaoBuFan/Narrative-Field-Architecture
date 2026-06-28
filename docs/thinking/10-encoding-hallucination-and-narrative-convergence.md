@@ -454,3 +454,7 @@ Narrative Field 从来不是：
 最终目标不是构建一个"不会犯错"的 NPC。
 
 而是构建一个能够依靠自身 Narrative，不断修正自己认知的生命系统。
+
+---
+
+> **后续推进**：本篇停留在"编码幻觉问题 + L1→L2→L3 缓解路径"。其哲学层面的进一步推进见 [`11-from-narrative-memory-to-narrative-cognition.md`](./11-from-narrative-memory-to-narrative-cognition.md)——把问题从 Memory 重新定位为 Perception，给出 Reading Focus / Thinking Focus 的划分、Compression → Narrative Assimilation 的重命名、Least Revision 的信息论基础，并以 **Global Narrative Revision Cost** 给出本篇第九节"什么叫收敛"未竟的答案。

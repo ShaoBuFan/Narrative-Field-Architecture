@@ -4,7 +4,7 @@
 
 > 核心命题：人格、记忆、信念、目标不是不同的数据，而是同一种认知对象（叙事碎片）在不同抽象层级上的表现。所有数值（重要度 / 情感权重 / 信念强度）由图拓扑和边方向**结构派生**，LLM 只提供内容和置信度。
 
-📚 **完整技术文档见 [`docs/`](docs/README.md)** —— 设计哲学、架构、数据结构、核心算法、认知循环、API、前端、版本演进、开发指南共 10 篇。
+📚 **完整技术文档见 [`docs/`](docs/README.md)** —— 分五类：设计文档、思考、沉淀、讨论、开放问题。
 
 带 **React + FastAPI** 交互界面：模板生成 NPC、SSE 流式对白、Obsidian 风格实时认知图谱、角色卡存档/读档。
 
@@ -31,7 +31,7 @@ pip install chromadb sentence-transformers openai fastapi uvicorn numpy
 pip install gradio
 
 # 前端
-cd web
+cd frontend
 npm install
 ```
 
@@ -50,11 +50,11 @@ key 解析顺序：参数 → `DEEPSEEK_API_KEY` env → `OPENAI_API_KEY` env �
 ### 3. 启动
 
 ```powershell
-# 终端 1：后端
-python run_npc_react.py            # FastAPI :8000
+# 终端 1：后端（在仓库根运行）
+python backend/run_npc_react.py            # FastAPI :8000
 
 # 终端 2：前端（开发模式）
-cd web
+cd frontend
 npm run dev                        # Vite :5173，代理 /api → :8000
 ```
 
@@ -62,8 +62,8 @@ npm run dev                        # Vite :5173，代理 /api → :8000
 
 **生产模式**（单进程，同源无 CORS）：
 ```powershell
-cd web && npm run build            # 产出 web/dist
-python run_npc_react.py            # 访问 http://127.0.0.1:8000
+cd frontend && npm run build            # 产出 frontend/dist
+python backend/run_npc_react.py            # 访问 http://127.0.0.1:8000
 ```
 
 ### 4. 使用
@@ -83,15 +83,15 @@ python run_npc_react.py            # 访问 http://127.0.0.1:8000
 浏览器 (React + react-force-graph)
    │  REST + SSE (fetch / EventSource)
    ▼
-FastAPI (narrative_field_7/server.py, uvicorn :8000)
+FastAPI (backend/narrative_field_7/server.py, uvicorn :8000)
    │  dict[name → Agent] + per-name Lock
    ▼
-narrative_field_7/ 认知引擎
+backend/narrative_field_7/ 认知引擎
    ├─ 在线循环 perceive：激活 → 上下文 → 图扩展 → 矛盾检测 → LLM 流式响应
    └─ 离线循环 sleep：压缩 → 边提取 → 重组(数值派生) → 再固化 → 衰减
 ```
 
-### 认知引擎包 `narrative_field_7/`
+### 认知引擎包 `backend/narrative_field_7/`
 
 | 模块 | 职责 |
 |---|---|
@@ -109,7 +109,7 @@ narrative_field_7/ 认知引擎
 | `server.py` | FastAPI 服务层（REST + SSE） |
 | `interactive.py` | Gradio 备用界面 |
 
-### 前端 `web/`
+### 前端 `frontend/`
 
 Vite + React 18 + TypeScript。`react-force-graph-2d` 认知图谱、`react-markdown` 对白渲染、fetch+ReadableStream 消费 SSE。
 
@@ -129,25 +129,25 @@ Vite + React 18 + TypeScript。`react-force-graph-2d` 认知图谱、`react-mark
 ## 测试（不烧 token）
 
 ```powershell
-python _smoke7.py            # 认知引擎纯逻辑回归（无 LLM/无 key）
-python _smoke_server.py      # FastAPI 后端 TestClient（SSE/自动sleep/存档全链路）
-python _smoke_interactive.py # Gradio 交互层回归
+python backend/_smoke7.py            # 认知引擎纯逻辑回归（无 LLM/无 key）
+python backend/_smoke_server.py      # FastAPI 后端 TestClient（SSE/自动sleep/存档全链路）
+python backend/_smoke_interactive.py # Gradio 交互层回归
 ```
 
 ## 备用：Gradio 界面
 
 ```powershell
-python run_npc.py            # Gradio :7860（需 gradio）
+python backend/run_npc.py            # Gradio :7860（需 gradio）
 ```
 
 功能与 React 版等价，保留作快速原型。
 
 ## 文档与历史
 
-- [`PAPER.md`](PAPER.md) — 叙事场架构理论（结构涌现替代数值赋值）
-- [`READEME.md`](READEME.md) — v2.0 设计愿景
-- [`REFACTOR.md`](REFACTOR.md) — v4.0 重构设计
-- [`NOTE1.md`](NOTE1.md) — GPT 对 v3.0/v3.1 的设计评审
+- [`docs/`](docs/README.md) — 技术文档集（五类：设计 / 思考 / 沉淀 / 讨论 / 开放问题）
+- [`docs/thinking/paper.md`](docs/thinking/paper.md) — 叙事场架构理论（结构涌现替代数值赋值）
+- [`docs/settled/refactor.md`](docs/settled/refactor.md) — v4.0 重构设计
+- [`docs/discussion/note1.md`](docs/discussion/note1.md) — GPT 对 v3.0/v3.1 的设计评审
 - [`archive/`](archive/) — 历史版本（v2 设计文档、v3.0/v3.1 实现、v4.0 单体及其自检）
 - [`CLAUDE.md`](CLAUDE.md) — 给 AI 助手的代码库导览（架构细节、运行、依赖）
 
@@ -156,7 +156,7 @@ python run_npc.py            # Gradio :7860（需 gradio）
 - **v2.0** — 叙事场理论设计（`archive/README_v2_design.md`）
 - **v3.0 / v3.1** — 首批可运行实现（模式冻结、DAG 层级、图局部性）
 - **v4.0** — 单体实现（`archive/v4.0_narrative_field.py`），复合抽象度 + 动态注意力 + 信念强度层
-- **v7.0** — 拆为 `narrative_field_7/` 包 + 配置化 + 类型修复 + React/FastAPI 交互层 + 角色卡存档
+- **v7.0** — 拆为 `backend/narrative_field_7/` 包 + 配置化 + 类型修复 + React/FastAPI 交互层 + 角色卡存档
 
 ## 依赖
 

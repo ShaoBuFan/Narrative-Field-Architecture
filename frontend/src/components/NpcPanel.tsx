@@ -1,4 +1,4 @@
-// web/src/components/NpcPanel.tsx
+// frontend/src/components/NpcPanel.tsx
 // NPC 新建表单（角色卡首页的"新建"入口）
 import { useState, type FormEvent } from "react";
 import type { CreateNpcReq } from "../types";

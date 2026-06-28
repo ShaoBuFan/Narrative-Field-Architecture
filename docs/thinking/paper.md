@@ -419,4 +419,4 @@ LLM 擅长语义判断（这两条碎片什么关系？这件事该怎么压缩�
 
 ## 附录 B：实现
 
-参考实现见 `narrative_field.py`（约 1300 行 Python），依赖 `chromadb`、`sentence-transformers`（BAAI/bge-m3 嵌入）、`openai`（DeepSeek Chat API）。纯逻辑回归测试见 `selftest.py`，端到端 demo 见文件末尾 `__main__`。历史版本与设计评审归档于 `archive/`。
+参考实现见 `narrative_field.py`（约 1300 行 Python），依赖 `chromadb`、`sentence-transformers`（BAAI/bge-m3 嵌入）、`openai`（DeepSeek Chat API）。纯逻辑回归测试见 `selftest.py`，端到端 demo 见文件末尾 `__main__`。历史版本与设计评审归档于 `../../archive/`。

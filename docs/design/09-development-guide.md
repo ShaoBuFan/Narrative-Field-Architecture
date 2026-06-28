@@ -24,7 +24,7 @@ gradio
 pip install chromadb sentence-transformers openai fastapi uvicorn numpy
 
 # 前端
-cd web
+cd frontend
 npm install
 ```
 
@@ -45,11 +45,11 @@ key 解析顺序：参数 → `DEEPSEEK_API_KEY` env → `OPENAI_API_KEY` env �
 ### 2.1 React 版（主界面）
 
 ```powershell
-# 终端 1：后端
-python run_npc_react.py            # FastAPI :8000
+# 终端 1：后端（在仓库根运行）
+python backend/run_npc_react.py            # FastAPI :8000
 
 # 终端 2：前端（开发）
-cd web
+cd frontend
 npm run dev                        # Vite :5173，代理 /api → :8000
 ```
 
@@ -57,19 +57,20 @@ npm run dev                        # Vite :5173，代理 /api → :8000
 
 **生产模式**（单进程同源）：
 ```powershell
-cd web && npm run build            # 产出 web/dist
-python run_npc_react.py            # 访问 http://127.0.0.1:8000
+cd frontend && npm run build            # 产出 frontend/dist
+python backend/run_npc_react.py            # 访问 http://127.0.0.1:8000
 ```
 
 ### 2.2 Gradio 版（备用）
 
 ```powershell
-python run_npc.py                  # Gradio :7860（需 gradio）
+python backend/run_npc.py                  # Gradio :7860（需 gradio）
 ```
 
 ### 2.3 纯认知引擎（无界面）
 
 ```python
+# 在 backend/ 目录下运行（或 sys.path.insert(0, "backend")）
 from narrative_field_7 import NarrativeFieldAgent
 
 npc = NarrativeFieldAgent("老板娘", db_path="./my_db")
@@ -85,16 +86,16 @@ npc.dump()
 三套无 LLM/无 key 烟雾测试：
 
 ```powershell
-python _smoke7.py            # 认知引擎纯逻辑回归（mock LLM，7 项）
-python _smoke_server.py      # FastAPI 后端 TestClient（SSE/自动sleep/存档，22 项）
-python _smoke_interactive.py # Gradio 交互层回归（8 项）
+python backend/_smoke7.py            # 认知引擎纯逻辑回归（mock LLM，7 项）
+python backend/_smoke_server.py      # FastAPI 后端 TestClient（SSE/自动sleep/存档，22 项）
+python backend/_smoke_interactive.py # Gradio 交互层回归（8 项）
 ```
 
 测试用 `api_key="dummy-key"` 构造（OpenAI client 懒加载不验证），mock `chat_json`/`chat_stream` 返回固定 JSON。
 
 ### 3.1 加新测试
 
-认知引擎新逻辑 → 加到 `_smoke7.py`；后端端点 → 加到 `_smoke_server.py`（用 `TestClient`）；遵循现有 mock 模式。
+认知引擎新逻辑 → 加到 `backend/_smoke7.py`；后端端点 → 加到 `backend/_smoke_server.py`（用 `TestClient`）；遵循现有 mock 模式。
 
 ## 4. 配置 `settings.json`
 
@@ -119,8 +120,8 @@ python _smoke_interactive.py # Gradio 交互层回归（8 项）
 ## 5. 类型检查
 
 ```powershell
-python -m pyright narrative_field_7/ run_npc_react.py    # 后端 0 errors
-cd web && npm run build                                    # 前端 tsc + vite build
+python -m pyright backend/narrative_field_7/ backend/run_npc_react.py    # 后端 0 errors
+cd frontend && npm run build                                    # 前端 tsc + vite build
 ```
 
 后端用 pyright strict（`reportAttributeAccessIssue`/`reportOptionalSubscript` 等）。前端用 TS strict。
@@ -163,7 +164,7 @@ reorganize 的 ④-⑧ 是纯结构派生模板。加新步骤：
 1. `offline.py` 加 `_derive_xxx(all_frags, ...)` 方法
 2. `reorganize` 末尾调用
 3. `_derive_structure_no_llm`（generator 零 token 初始化）同步调用
-4. `_smoke7.py` 加测试
+4. `backend/_smoke7.py` 加测试
 
 ### 6.5 加新 API 端点
 
@@ -191,22 +192,20 @@ reorganize 的 ④-⑧ 是纯结构派生模板。加新步骤：
 
 ```
 AiNPC/
-├─ narrative_field_7/          # 认知引擎包（13 模块）
-├─ web/                        # React 前端
-├─ docs/                       # 本文档集
-├─ archive/                    # 历史版本（v2/v3/v4）
-├─ bge-m3/                     # 嵌入模型
-├─ settings.json               # 可调参数
-├─ run_npc_react.py            # React 版启动器
-├─ run_npc.py                  # Gradio 版启动器
-├─ narrative_field_7.0.py      # demo 启动器
-├─ _smoke7.py / _smoke_server.py / _smoke_interactive.py  # 测试
+├─ backend/                    # 后端（Python 认知引擎 + 启动器 + 测试 + 配置）
+│  ├─ narrative_field_7/       # 认知引擎包（13 模块）
+│  ├─ run_npc_react.py         # React 版启动器
+│  ├─ run_npc.py               # Gradio 版启动器
+│  ├─ _smoke7.py / _smoke_server.py / _smoke_interactive.py  # 测试
+│  ├─ settings.json            # 可调参数（gitignore，不入库）
+│  └─ settings.example.json    # 配置模板
+├─ frontend/                   # 前端（Vite + React + TS）
+├─ docs/                       # 文档集（五类：design/thinking/settled/discussion/open-problems）
+├─ archive/                    # 历史版本（v2/v3/v4 代码与文档）
+├─ bge-m3/                     # 嵌入模型（gitignore）
+├─ npc_db/                     # NPC 运行数据（gitignore）
 ├─ CLAUDE.md                   # AI 助手导览
-├─ README.md                   # 项目主页
-├─ PAPER.md                    # 理论文档
-├─ READEME.md                  # v2.0 设计愿景（旧拼写，保留）
-├─ REFACTOR.md                 # v4.0 重构设计
-└─ NOTE1.md                    # v3 评审
+└─ README.md                   # 项目主页
 ```
 
 ## 10. 贡献准则

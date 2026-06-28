@@ -1,13 +1,13 @@
 # 06 · API 参考
 
-> 本篇是 FastAPI 服务层（`narrative_field_7/server.py`）的完整 API 参考，供前端与外部集成使用。
+> 本篇是 FastAPI 服务层（`backend/narrative_field_7/server.py`）的完整 API 参考，供前端与外部集成使用。
 
 ## 1. 基础
 
 - **Base URL**：`http://127.0.0.1:8000`（开发期 Vite :5173 代理 `/api` → 此处）
 - **内容类型**：REST 端点 `application/json`；SSE 端点 `text/event-stream`
 - **CORS**：允许 `http://localhost:5173` / `127.0.0.1:5173`（开发）
-- **生产**：FastAPI 同时挂载 `web/dist` 于 `/`（SPA），同源无 CORS
+- **生产**：FastAPI 同时挂载 `frontend/dist` 于 `/`（SPA），同源无 CORS
 
 ## 2. 认知引擎 API（Python）
 
@@ -98,7 +98,7 @@ resume 模式：`resume_npc`（不擦库，同 name+db_path 重载全部记忆�
 
 **`response` 子结构**（LLM 生成）：`{attitude, emotion, goal, action, dialogue, inner_conflict}`，异常时 `{error}`。
 
-**前端消费**：用 `fetch` + `ReadableStream`（非 EventSource，因需自定义处理），按 `\n\n` 分割事件，`event:` / `data:` 行解析。见 `web/src/api.ts` 的 `streamPerceive`。
+**前端消费**：用 `fetch` + `ReadableStream`（非 EventSource，因需自定义处理），按 `\n\n` 分割事件，`event:` / `data:` 行解析。见 `frontend/src/api.ts` 的 `streamPerceive`。
 
 #### `POST /api/npc/{name}/sleep`
 手动触发离线整合。重置 round_count。

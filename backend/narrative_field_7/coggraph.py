@@ -109,7 +109,7 @@ def build_graph_data(npc: NarrativeFieldAgent) -> dict:
 # ══════════════════════════════════════════════════════════════
 
 # vis-network 静态文件路径（由 gr.set_static_paths 服务，浏览器经 /file= 访问）
-VIS_STATIC_REL = "narrative_field_7/static/vis-network.min.js"
+VIS_STATIC_REL = "backend/narrative_field_7/static/vis-network.min.js"
 
 # 容器 HTML：可见挂载点 + 图例。不含 <script>（gradio innerHTML 不执行），
 # 脚本由 gr.Blocks(js=LOADER_JS) 在父页面加载时注入。
@@ -126,7 +126,7 @@ GRAPH_CONTAINER_HTML = (
 # 通过 gr.Blocks(js=...) 注入，由 gradio 在页面加载时执行。
 LOADER_JS = """
 () => {
-  const VIS_URL = "/gradio_api/file=narrative_field_7/static/vis-network.min.js";
+  const VIS_URL = "/gradio_api/file=backend/narrative_field_7/static/vis-network.min.js";
   function initVis() {
     if (window.__coggraph_init) return;
     window.__coggraph_init = true;

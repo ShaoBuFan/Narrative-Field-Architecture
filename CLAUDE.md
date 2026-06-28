@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Narrative Field Architecture v7.0 — an AI NPC cognition system that models NPC memory as a **vector space → narrative graph → belief field**. NPCs remember experiences as narrative fragments connected by typed edges, with composite abstraction scoring, dynamic attention, a numerical belief-strength layer, first-class goal fragments, and context-modulated spreading activation. (CLAUDE.md notes v4.0-origin sections inline; the running code is the `narrative_field_7/` package.)
+Narrative Field Architecture v7.0 — an AI NPC cognition system that models NPC memory as a **vector space → narrative graph → belief field**. NPCs remember experiences as narrative fragments connected by typed edges, with composite abstraction scoring, dynamic attention, a numerical belief-strength layer, first-class goal fragments, and context-modulated spreading activation. (CLAUDE.md notes v4.0-origin sections inline; the running code is the `backend/narrative_field_7/` package.)
 
 ## Version History (see `archive/`)
 
@@ -13,52 +13,53 @@ Narrative Field Architecture v7.0 — an AI NPC cognition system that models NPC
 - `archive/v3.1_narrative_graph.py` — v3.1 (pattern freezing, DAG levels, graph locality)
 - `archive/NOTE1.md` — GPT design-level review of v3.0/v3.1
 - `archive/ANALYSIS.md` — **line-by-line + runtime analysis**, the factual basis for v4.0
-- `archive/v4.0_narrative_field.py` — v4.0 monolith（被 `narrative_field_7/` 包取代）
+- `archive/v4.0_narrative_field.py` — v4.0 monolith（被 `backend/narrative_field_7/` 包取代）
 - `archive/v4.0_selftest.py` — v4.0 纯逻辑自检（对应上述单体）
-- `REFACTOR.md` — v4.0 refactor design (what changed and why)
+- `archive/narrative_field_7.0.py` — legacy v7.0 monolith（被 `backend/narrative_field_7/` 包取代，勿改）
+- `docs/settled/refactor.md` — v4.0 refactor design (what changed and why)
 
 ## Running
 
-认知引擎包 `narrative_field_7/` 是当前后端。两种前端：
+认知引擎包 `backend/narrative_field_7/` 是当前后端，前端在 `frontend/`。所有命令在**仓库根目录**运行（`sys.path[0]` 解析到 `backend/`，`db_root` 落在根的 `npc_db/`）。两种前端：
 
 ```powershell
-# API key 默认读 settings.json → llm.api_key（已填则无需环境变量）。
+# API key 默认读 backend/settings.json → llm.api_key（已填则无需环境变量）。
 # 也可用环境变量覆盖：$env:DEEPSEEK_API_KEY = "your-key"
 
 # ── React 版（主界面）──
-python run_npc_react.py            # FastAPI 后端 :8000（生产模式同时服务 web/dist）
-cd web; npm install                # 首次
-cd web; npm run dev                # 前端 :5173（开发，代理 /api → :8000）
-#   生产：cd web && npm run build 后，python run_npc_react.py，访问 http://127.0.0.1:8000
+python backend/run_npc_react.py            # FastAPI 后端 :8000（生产模式同时服务 frontend/dist）
+cd frontend; npm install                # 首次
+cd frontend; npm run dev                # 前端 :5173（开发，代理 /api → :8000）
+#   生产：cd frontend && npm run build 后，python backend/run_npc_react.py，访问 http://127.0.0.1:8000
 
 # ── Gradio 版（备用，保留）──
-python run_npc.py                  # Gradio 交互界面 :7860（需 gradio）
+python backend/run_npc.py                  # Gradio 交互界面 :7860（需 gradio）
 
 # ── 测试（不烧 token）──
-python _smoke7.py                  # 认知引擎纯逻辑回归
-python _smoke_server.py            # FastAPI 后端 TestClient（SSE/自动sleep）
-python _smoke_interactive.py       # Gradio 交互层回归
+python backend/_smoke7.py                  # 认知引擎纯逻辑回归
+python backend/_smoke_server.py            # FastAPI 后端 TestClient（SSE/自动sleep）
+python backend/_smoke_interactive.py       # Gradio 交互层回归
 ```
 
-NPC 数据持久化于 `npc_db/{name}/`（`settings.json` → `interaction.db_root` 可配）；同名 + 同 db_path 重新创建即恢复记忆。
+NPC 数据持久化于根目录 `npc_db/{name}/`（`backend/settings.json` → `interaction.db_root` 可配）；同名 + 同 db_path 重新创建即恢复记忆。
 
 ## Dependencies
 
 ```
 chromadb  sentence-transformers  openai  fastapi  uvicorn  gradio        # Python
-node 18+  +  web/package.json                                                  # 前端（react / react-force-graph-2d / react-markdown / vite）
+node 18+  +  frontend/package.json                                             # 前端（react / react-force-graph-2d / react-markdown / vite）
 ```
 
 - Embedding model: `BAAI/bge-m3` loaded from local path `./bge-m3` (downloaded via modelscope; set `EMBED_MODEL` to change). CUDA auto-detected, falls back to CPU. **encoder 跨 NPC 共享单例**（`store.py` 模块级缓存）。
 - LLM: DeepSeek API（`deepseek-v4-pro`）。key 解析顺序：参数 → `DEEPSEEK_API_KEY` → `OPENAI_API_KEY` → `settings.json` `llm.api_key`。`chat_stream` 支持 SSE 流式对白。
-- `fastapi`/`uvicorn` 用于 React 版后端（`narrative_field_7.server`）；`gradio` 仅 Gradio 备用界面需要。认知引擎本身两者都不依赖。
+- `fastapi`/`uvicorn` 用于 React 版后端（`backend/narrative_field_7.server`）；`gradio` 仅 Gradio 备用界面需要。认知引擎本身两者都不依赖。
 - VS Code uses conda (see `.vscode/settings.json`).
 
-## Architecture (v7.0 — narrative_field_7 包)
+## Architecture (v7.0 — backend/narrative_field_7 包)
 
-认知引擎拆为 `narrative_field_7/` 包（`config/utils/context/archive/graph/store/llm/online/offline/agent/generator/coggraph`），交互层有两套前端：
-- **React 版**（主）：`server.py`（FastAPI）暴露 REST+SSE，`web/` 是 Vite+React+TS 前端（react-force-graph 认知图谱 + SSE 流式对白）。
-- **Gradio 版**（备用）：`interactive.py` + `run_npc.py`。
+认知引擎拆为 `backend/narrative_field_7/` 包（`config/utils/context/archive/graph/store/llm/online/offline/agent/generator/coggraph`），交互层有两套前端：
+- **React 版**（主）：`server.py`（FastAPI）暴露 REST+SSE，`frontend/` 是 Vite+React+TS 前端（react-force-graph 认知图谱 + SSE 流式对白）。
+- **Gradio 版**（备用）：`backend/narrative_field_7/interactive.py` + `backend/run_npc.py`。
 
 Layered memory system:
 
@@ -165,17 +166,21 @@ npc.dump()                   # print field state (abs/imp/emo/strength per fragm
 
 `seed` (◇) / `pattern` (◆) / `contradiction` (⚡) / `tension` (〰) / `goal` (◎) / `neutral` (·). Pattern freezing: only `neutral`/`seed` may be归纳-sources; high-level beliefs only serve as contradiction references — prevents pattern→pattern recursion. All fragments coexist as competitors; old narratives are never overwritten.
 
-## Known Limitations / Future Work (from REFACTOR.md)
+## Known Limitations / Future Work (from docs/settled/refactor.md)
 
 - `reconsolidate()` is now wired into `sleep` (v7.0); it reinterprets only the `reconsolidate_per_sleep` (default 4) freshest raw experiences per cycle to bound LLM cost, and skips any whose reconsolidation confidence < 0.75.
 - Concept Graph (semantic→episodic activation) is the correct long-term direction but deferred until the current layers are stabilized.
 - `emotional_weight` is derived from the event's edges toward beliefs, so a freshly-seeded event with no edges yet has emo=0 until the first `sleep`. This is intended (emotion emerges from collision), but means the first `perceive` before any `sleep` relies on pure relevance.
-- **Encoding Hallucination** (open): `compress_and_store()` compresses Experience→Fragment with **no Narrative Field participation** — the LLM sees only raw text, so it can fabricate claims ("我是老板女儿的父亲") that then pollute all downstream Belief/Goal. Worse than response hallucusion because errors persist. Unlike `reconsolidate()` (which already grounds in `activate` neighbors + belief context + a `grounded_in` Confabulation Guard + confidence floor), compression has none of these. Remediation path (L1 grounding-port → L2 iterative convergence → L3 least-revision / Narrative Constraint Engine) is documented in `docs/essays/_action-encoding-hallucination.md`; **L2 is explicitly unresolved** (its convergence criterion depends on L3's cost metric; iteration ≠ reusing the online Focus system, which is stateless single-pass). The defining discipline still holds: any fix must keep numbers structure-derived, LLM gives only candidates + confidence.
+- **Encoding Hallucination** (open): `compress_and_store()` compresses Experience→Fragment with **no Narrative Field participation** — the LLM sees only raw text, so it can fabricate claims ("我是老板女儿的父亲") that then pollute all downstream Belief/Goal. Worse than response hallucusion because errors persist. Unlike `reconsolidate()` (which already grounds in `activate` neighbors + belief context + a `grounded_in` Confabulation Guard + confidence floor), compression has none of these. Remediation path (L1 grounding-port → L2 iterative convergence → L3 least-revision / Narrative Constraint Engine) is documented in `docs/thinking/10-encoding-hallucination-and-narrative-convergence.md` (with the action-level breakdown in `docs/thinking/action-encoding-hallucination.md`); see also `docs/open-problems/encoding-hallucination.md`. **L2 is explicitly unresolved** (its convergence criterion depends on L3's cost metric; iteration ≠ reusing the online Focus system, which is stateless single-pass). The defining discipline still holds: any fix must keep numbers structure-derived, LLM gives only candidates + confidence.
 
 ## Reference Docs
 
-- `docs/` — structured design docs (01-design-philosophy … 09-development-guide); consult before deep changes. These are **descriptive and source-verified** (formulas ↔ code 1:1, defaults annotated).
-- `docs/essays/` — **thinking/方向沉淀**, distinct from `docs/`: conceptual, may describe work not yet implemented, not guaranteed source-accurate. Contains the encoding-hallucination action doc (`_action-encoding-hallucination.md`).
-- `archive/` — v2–v4 history (see Version History above).
-- `narrative_field_7.0.py` — legacy v7.0 monolith at repo root, **superseded by the `narrative_field_7/` package**; do not edit.
-- `settings.example.json` — full tunable-parameter template with inline comments; copy to `settings.json`. Every knob maps 1:1 to a `config.py` dataclass field.
+文档分五类（总览见 `docs/README.md`）：
+
+- `docs/design/` — 传统设计文档（01–09）。**描述性、与源码 1:1 核对、标默认值**；深改前必读。
+- `docs/thinking/` — 思考/方向沉淀（`paper.md` 理论、`10-encoding-hallucination-...`、`action-encoding-hallucination.md`）。构想性，可能与源码不一致。
+- `docs/settled/` — 已落定的事实清单与重构决策（`refactor.md`）。
+- `docs/discussion/` — 设计评审与讨论（`note1.md`）。
+- `docs/open-problems/` — 未解决的关键问题（`encoding-hallucination.md`）。
+- `archive/` — v2–v4 历史（见 Version History；legacy 单体 `narrative_field_7.0.py` 亦归档于此）。
+- `backend/settings.example.json` — 完整可调参数模板（含注释）；复制为 `backend/settings.json`。每个旋钮与 `backend/narrative_field_7/config.py` 的 dataclass 字段 1:1 对应。

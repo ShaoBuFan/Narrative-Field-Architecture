@@ -17,7 +17,7 @@
 └──────────────────────┬──────────────────────────────────┘
                        │
 ┌──────────────────────▼──────────────────────────────────┐
-│  认知引擎包 narrative_field_7/                            │
+│  认知引擎包 backend/narrative_field_7/                    │
 │                                                          │
 │   ┌─────────────┐    ┌─────────────┐                     │
 │   │ OnlineLoop  │    │ OfflineLoop │                     │
@@ -163,7 +163,7 @@ reorganize 的 ④-⑧ 是**纯结构派生无 LLM**（架构的纪律体现）�
 
 ## 4. 模块职责
 
-### 认知引擎 `narrative_field_7/`
+### 认知引擎 `backend/narrative_field_7/`
 
 | 模块 | 职责 | 关键类/函数 |
 |---|---|---|
@@ -182,7 +182,7 @@ reorganize 的 ④-⑧ 是**纯结构派生无 LLM**（架构的纪律体现）�
 | `server.py` | FastAPI 服务层（REST + SSE + agent 注册表） | `app` |
 | `interactive.py` | Gradio 备用界面 | `launch` |
 
-### 前端 `web/`
+### 前端 `frontend/`
 
 | 文件 | 职责 |
 |---|---|

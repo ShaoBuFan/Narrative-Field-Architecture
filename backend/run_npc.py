@@ -1,10 +1,10 @@
-"""启动 AiNPC Gradio 交互界面。
+"""启动 AiNPC Gradio 交互界面。在仓库根目录运行。
 
 用法：
-    python run_npc.py
+    python backend/run_npc.py
 
 依赖：
-    pip install gradio （其余见 narrative_field_7/__init__.py）
+    pip install gradio （其余见 backend/narrative_field_7/__init__.py）
 """
 import warnings
 

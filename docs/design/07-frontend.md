@@ -1,6 +1,6 @@
 # 07 · 前端
 
-> 本篇阐述 React 前端（`web/`）的架构、组件、状态管理、SSE 消费、图谱可视化。
+> 本篇阐述 React 前端（`frontend/`）的架构、组件、状态管理、SSE 消费、图谱可视化。
 
 ## 1. 技术栈
 
@@ -9,12 +9,12 @@
 - **react-markdown** —— 对白 markdown 渲染
 - 无 UI 框架，单 CSS 文件，深色 Obsidian 风
 
-开发：`npm run dev`（:5173，代理 `/api` → :8000）。生产：`npm run build` → `web/dist`，FastAPI 挂载。
+开发：`npm run dev`（:5173，代理 `/api` → :8000）。生产：`npm run build` → `frontend/dist`，FastAPI 挂载。
 
 ## 2. 目录结构
 
 ```
-web/
+frontend/
 ├─ package.json / vite.config.ts / tsconfig.json / index.html
 └─ src/
    ├─ main.tsx                 # 入口
