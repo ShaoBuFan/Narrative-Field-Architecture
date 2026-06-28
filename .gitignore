@@ -1,0 +1,38 @@
+# ── 密钥 ──
+# settings.json 含真实 API key，绝不入库；提供模板供参考
+settings.json
+
+# ── 嵌入模型（GB 级，本地下载）──
+bge-m3/
+
+# ── NPC 运行数据 ──
+npc_db/
+demo_ng_db/
+ng_db/
+test_db/
+*_db/
+_smoke_db/
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ── 前端 ──
+web/node_modules/
+web/dist/
+
+# ── IDE / OS ──
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ── 临时检查脚本 ──
+_inspect_*.py
+_gen_check.py
