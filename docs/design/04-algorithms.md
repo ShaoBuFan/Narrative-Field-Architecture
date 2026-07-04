@@ -1,6 +1,8 @@
 # 04 · 核心算法
 
 > 本篇详述系统的全部核心算法，含公式、伪代码、设计动机。所有公式均从源码逐行核对。
+>
+> ⚠️ 本文描述 v7；v8 新增的核心算法 `ActivationRuntime`（tick/begin_cycle/step 三通道传播/evolve 能量停机/convergence_score）未收入，见 [`../settled/v8-migration.md`](../settled/v8-migration.md) 与 `backend/narrative_field_8/runtime.py`。
 
 ## 1. 动态注意力（Focus Engine）
 

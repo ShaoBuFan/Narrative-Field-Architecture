@@ -1,6 +1,8 @@
 # 02 · 架构
 
 > 本篇阐述系统的整体架构：存储分层、处理循环、模块职责、数据流。
+>
+> ⚠️ 本文描述 v7；v8 增量（`ActivationRuntime` / Encoding Loop perceive / reconsolidate 场连接）见 [`../settled/v8-migration.md`](../settled/v8-migration.md)。
 
 ## 1. 顶层架构
 

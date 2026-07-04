@@ -52,7 +52,7 @@
 ## 文档约定
 
 - 公式与代码 1:1 对应，均从源码逐行核对，标注默认值（`settings.json`）。
-- 文件引用用相对路径，如 `backend/narrative_field_7/offline.py:298`。
+- 文件引用用相对路径，如 `backend/narrative_field_8/offline.py:298`。
 - 算法默认参数来自 `settings.json`，可调；文档标注默认值供参考。
 - 中文撰写，公式/代码/字段名用英文。
 - 本目录描述性（与源码一致）；[`../thinking/`](../thinking/) 是构想（可能与源码不一致），勿混。
@@ -63,4 +63,5 @@
 - [`../../CLAUDE.md`](../../CLAUDE.md) —— AI 助手代码库导览
 - [`../thinking/paper.md`](../thinking/paper.md) —— 理论文档
 - [`../settled/refactor.md`](../settled/refactor.md) —— v4.0 重构设计
+- [`../settled/v8-migration.md`](../settled/v8-migration.md) —— v7→v8.2 迁移记录（本目录设计文档为 v7，v8 增量见此）
 - [`../../archive/`](../../archive/) —— 历史版本（v2 设计文档 / v3.0 v3.1 v4.0 实现）

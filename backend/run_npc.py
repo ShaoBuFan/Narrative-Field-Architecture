@@ -4,7 +4,7 @@
     python backend/run_npc.py
 
 依赖：
-    pip install gradio （其余见 backend/narrative_field_7/__init__.py）
+    pip install gradio （其余见 backend/narrative_field_8/__init__.py）
 """
 import warnings
 
@@ -12,7 +12,7 @@ import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning, module="starlette.*")
 warnings.filterwarnings("ignore", message=".*HTTP_422_UNPROCESSABLE_ENTITY.*")
 
-from narrative_field_7.interactive import launch
+from narrative_field_8.interactive import launch
 
 if __name__ == "__main__":
     launch()

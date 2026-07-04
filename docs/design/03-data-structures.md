@@ -1,6 +1,7 @@
 # 03 · 数据结构
 
 > 本篇详述系统的核心数据结构：叙事碎片、关系边、三层存储的表结构、图的表示法。
+> v8 增量见 [`../settled/v8-migration.md`](../settled/v8-migration.md)
 
 ## 1. 核心原语：叙事碎片（Fragment）
 

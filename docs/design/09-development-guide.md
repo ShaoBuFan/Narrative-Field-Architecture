@@ -1,6 +1,8 @@
 # 09 · 开发指南
 
 > 本篇是给开发者的实操指南：环境搭建、运行、测试、配置、扩展点、已知限制。
+>
+> ⚠️ 本文描述 v7；v8 路径为 `backend/narrative_field_8/`、测试为 `_smoke8.py` + `python -m pytest test/`，见 [`../settled/v8-migration.md`](../settled/v8-migration.md) 与 [`../../CLAUDE.md`](../../CLAUDE.md)。
 
 ## 1. 环境搭建
 

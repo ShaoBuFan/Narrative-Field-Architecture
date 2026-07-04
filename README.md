@@ -12,12 +12,14 @@
 
 ## 特性
 
-- **三层存储 + 两循环**：原始经历（SQLite）→ 向量-图双存储（Chroma + SQLite）→ 在线感知 / 离线整合两循环。
+- **三层存储 + 持久场运行时 + 两循环**：原始经历（SQLite）→ 向量-图双存储（Chroma + SQLite，trait 层）→ `ActivationRuntime`（内存 state 层）→ 在线感知 / 离线整合两循环共享同一持久场。
 - **结构派生数值**：抽象度（拓扑层高 + 证据 + 跨度）、重要度（入度）、情感权重（事件-信念边方向）、信念/目标强度——全部不靠 LLM 赋值。
+- **ActivationRuntime（v8）**：场 = 激活分布（非节点列表），能量驱动自调制演化（mood 双轴调制 + motivates 第三通道），跨调用持久但衰减；trait（持久数值）/ state（此刻激活）两层刻意分离，信念强度在线不实时改写。
+- **Encoding Loop（v8）**：离线 `perceive` 不再一次性压缩，而是注入场 → 迭代解释 → 预测误差 → 场收敛 → 提交——L2 编码幻觉缓解。
 - **动态注意力**：相关性 × 重要度 × 情感权重 × recency × retention，创伤/温暖优先浮出。
 - **上下文调制激活**：图扩展受情感基调 + 语义中心双轴调制（mood-congruent retrieval）。
-- **目标作为一等公民**：Goal 是意志向量，strength 由 motivates 边的信念强度派生。
-- **记忆再固化（Reconsolidation）**：原始记忆在当前叙事框架下被重新解读，事实不变但意义/情感着色改变。
+- **目标作为一等公民**：Goal 是意志向量，strength 由 motivates 边的信念强度派生；在线路径有背景基线（chronic goal accessibility）。
+- **记忆再固化（Reconsolidation，v8.2 场连接）**：候选经历按场语义中心重排、信念上下文场活跃优先、prompt 注入 mood——再固化现在真正读场，事实不变但意义/情感着色改变。
 - **React 交互界面**：流式打字机对白、实时力导向认知图谱、角色卡存档/导出/导入。
 
 ## 快速开始
@@ -83,27 +85,29 @@ python backend/run_npc_react.py            # 访问 http://127.0.0.1:8000
 浏览器 (React + react-force-graph)
    │  REST + SSE (fetch / EventSource)
    ▼
-FastAPI (backend/narrative_field_7/server.py, uvicorn :8000)
+FastAPI (backend/narrative_field_8/server.py, uvicorn :8000)
    │  dict[name → Agent] + per-name Lock
    ▼
-backend/narrative_field_7/ 认知引擎
-   ├─ 在线循环 perceive：激活 → 上下文 → 图扩展 → 矛盾检测 → LLM 流式响应
-   └─ 离线循环 sleep：压缩 → 边提取 → 重组(数值派生) → 再固化 → 衰减
+backend/narrative_field_8/ 认知引擎
+   ├─ ActivationRuntime（state 层，持久激活分布，在线/离线共享同一实例）
+   ├─ 在线循环 perceive：tick→inject→goal基线→evolve→snapshot→LLM→响应回场
+   └─ 离线循环 sleep：perceive(编码循环)→边提取→重组(8步)→再固化(v8.2场连接)→衰减
 ```
 
-### 认知引擎包 `backend/narrative_field_7/`
+### 认知引擎包 `backend/narrative_field_8/`
 
 | 模块 | 职责 |
 |---|---|
 | `config.py` | 嵌套 dataclass schema + `settings.json` 加载，缺键回退默认 |
+| `runtime.py` | **`ActivationRuntime`（v8 核心）**：持久激活分布 + 能量驱动演化 + mood/field_center |
 | `store.py` | Chroma 向量层 + 动态注意力检索（encoder 跨 NPC 共享单例） |
 | `graph.py` | SQLite 有向带权边 + 图算法（抽象度合成等） |
 | `archive.py` | 原始经历层（SQLite，不硬删，供再固化） |
 | `context.py` | 叙事上下文：情感轴 + 语义轴双轴调制 |
-| `online.py` | 在线感知循环（`_prepare` + `process` / `process_stream`） |
-| `offline.py` | 离线整合循环（压缩/边提取/重组 8 步/再固化/衰减） |
-| `llm.py` | DeepSeek 封装（`chat` / `chat_stream` / `chat_json`） |
-| `agent.py` | `NarrativeFieldAgent` 顶层入口 |
+| `online.py` | 在线感知循环（`_prepare` + `process` / `process_stream`，场驱动 + LLM 回场） |
+| `offline.py` | 离线整合循环（perceive 编码循环 / 边提取 / 重组 8 步 / 再固化 v8.2 场连接 / 衰减） |
+| `llm.py` | DeepSeek 封装（`chat` / `chat_stream` / `chat_json`，env key 回退） |
+| `agent.py` | `NarrativeFieldAgent` 顶层入口（持有唯一 runtime） |
 | `generator.py` | 角色模板 + 模板填表生成器（零 token 数值初始化） |
 | `coggraph.py` | 认知图谱数据构建（vis-network shape） |
 | `server.py` | FastAPI 服务层（REST + SSE） |
@@ -126,12 +130,13 @@ Vite + React 18 + TypeScript。`react-force-graph-2d` 认知图谱、`react-mark
 
 详见 `CLAUDE.md` 的 Architecture 段。
 
-## 测试（不烧 token）
+## 测试
 
 ```powershell
-python backend/_smoke7.py            # 认知引擎纯逻辑回归（无 LLM/无 key）
-python backend/_smoke_server.py      # FastAPI 后端 TestClient（SSE/自动sleep/存档全链路）
-python backend/_smoke_interactive.py # Gradio 交互层回归
+python -m pytest test/ -v                  # 31 项 ActivationRuntime/OfflineLoop 单测（FakeStore/FakeGraph，免装真实依赖，~9s）
+python backend/_smoke8.py                  # 认知引擎纯逻辑回归（mock LLM，真实 bge-m3，无 key）
+python backend/_smoke_server.py            # FastAPI 后端 TestClient（SSE/自动sleep/存档全链路）
+python backend/_smoke_interactive.py       # Gradio 交互层回归
 ```
 
 ## 备用：Gradio 界面
@@ -157,6 +162,7 @@ python backend/run_npc.py            # Gradio :7860（需 gradio）
 - **v3.0 / v3.1** — 首批可运行实现（模式冻结、DAG 层级、图局部性）
 - **v4.0** — 单体实现（`archive/v4.0_narrative_field.py`），复合抽象度 + 动态注意力 + 信念强度层
 - **v7.0** — 拆为 `backend/narrative_field_7/` 包 + 配置化 + 类型修复 + React/FastAPI 交互层 + 角色卡存档
+- **v8.2** — 引入 `ActivationRuntime`（state 层，在线/离线共享持久场）；`perceive` 升级为 Encoding Loop（迭代解释 + 预测误差 + 场收敛）；`reconsolidate` 接入场（v8.2）；31 项 pytest 单测。蓝图 `archive/narrative_field_v8.2.py`，迁移记录 `docs/settled/v8-migration.md`
 
 ## 依赖
 

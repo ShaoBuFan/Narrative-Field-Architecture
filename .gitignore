@@ -25,7 +25,7 @@ venv/
 # ── 前端 ──
 frontend/node_modules/
 frontend/dist/
-frontend/tsconfig.tsbuildinfo
+frontend/*.tsbuildinfo
 
 # ── 杂项测试数据 ──
 _kt/

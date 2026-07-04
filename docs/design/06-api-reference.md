@@ -1,6 +1,8 @@
 # 06 · API 参考
 
-> 本篇是 FastAPI 服务层（`backend/narrative_field_7/server.py`）的完整 API 参考，供前端与外部集成使用。
+> 本篇是 FastAPI 服务层（`backend/narrative_field_8/server.py`）的完整 API 参考，供前端与外部集成使用。
+>
+> ⚠️ 本文描述 v7；v8 增量（`OnlineLoop.process_stream` / SSE `done` 事件新增 `field_steps` 字段）见 [`../settled/v8-migration.md`](../settled/v8-migration.md)。
 
 ## 1. 基础
 

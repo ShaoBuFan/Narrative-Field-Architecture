@@ -3,6 +3,8 @@
 > 本文件为行动文档(留存参考),代码暂不改动。落地时机与节奏由后续决定。
 >
 > 性质:思考沉淀类文档,描述方向与构想,**不保证与当前代码一致**。与 `docs/design/01-09` 描述性文档(与源码 1:1 核对)区分。
+>
+> ⚠️ **v8 更新（2026-07-03）**：L1（grounding-port）+ L2（迭代收敛）已由 v8 的 Encoding Loop 实现（`backend/narrative_field_8/offline.py` `perceive`），见 [`../settled/v8-migration.md`](../settled/v8-migration.md)。下文 v7 路径（`narrative_field_7`/`_smoke7`）与 L1/L2 推进计划为**历史记录**，仅 L3（Narrative Constraint Engine）仍待做。
 
 ## 1. 背景与问题
 

@@ -1,6 +1,7 @@
 # 01 · 设计哲学
 
 > 本篇阐述 Narrative Field Architecture 的核心设计思想。这些思想贯穿全部代码，是理解后续架构与算法的前提。
+> v8 增量见 [`../settled/v8-migration.md`](../settled/v8-migration.md)
 
 ## 1. 出发点：现有 NPC 认知模型的局限
 

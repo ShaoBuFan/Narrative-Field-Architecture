@@ -1,6 +1,8 @@
 # 05 · 认知循环
 
 > 本篇详述两个处理循环的完整流程：在线感知（perceive）与离线整合（sleep），含每一步的输入输出与 LLM 调用边界。
+>
+> ⚠️ 本文描述 v7；v8 把 `compress_and_store` 重写为 Encoding Loop perceive、reconsolidate 接入场，见 [`../settled/v8-migration.md`](../settled/v8-migration.md)。
 
 ## 1. 在线循环 `perceive(scene)`
 

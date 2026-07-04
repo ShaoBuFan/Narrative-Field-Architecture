@@ -32,9 +32,10 @@
 ### 理解设计来由与未竟方向
 1. [`design/08 版本演进`](design/08-version-evolution.md) —— 为什么这么设计
 2. [`settled/`](settled/) —— v4.0 重构依据与决策
-3. [`thinking/`](thinking/) —— 编码幻觉与叙事收敛构想
-4. [`open-problems/`](open-problems/) —— 当前最大现实问题
-5. [`../archive/`](../archive/) —— v2–v4 历史代码与文档
+3. [`thinking/`](thinking/) —— 编码幻觉与叙事收敛（10）、Memory→Cognition（11）、竞争动力学（[`12`](thinking/12-competitive-narrative-dynamics.md)）等构想
+4. [`open-problems/`](open-problems/) —— 当前 3 个关键问题（编码幻觉 / 短期记忆缺失 / 信念强度张力缺口），总览见 [`README.md`](open-problems/README.md)
+5. [`discussion/linda-session-report.md`](discussion/linda-session-report.md) —— v8 非脚本涌现实证（linda 32 轮会话分析）
+6. [`../archive/`](../archive/) —— v2–v4 历史代码与文档
 
 ## 核心概念速查
 
@@ -47,7 +48,7 @@
 ## 文档约定
 
 - 公式与代码 1:1 对应，均从源码逐行核对，标注默认值（`settings.json`）。
-- 文件引用用相对路径，如 `backend/narrative_field_7/offline.py:298`。
+- 文件引用用相对路径，如 `backend/narrative_field_8/offline.py:298`。
 - 算法默认参数来自 `settings.json`，可调；文档标注默认值供参考。
 - 中文撰写，公式/代码/字段名用英文。
 - `design/` 描述性（与源码一致）；`thinking/` 是构想（可能与源码不一致）；二者性质不同，勿混。

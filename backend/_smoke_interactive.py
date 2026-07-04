@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
-"""narrative_field_7 交互层烟雾测试：不联网、不依赖 API key（mock LLM）。"""
+"""narrative_field_8 交互层烟雾测试：不联网、不依赖 API key（mock LLM）。
+
+v8：sleep 走 perceive（Encoding Loop，prompt 为"叙事同化"）而非 compress_and_store。
+"""
 import shutil
 import sys
 import traceback
 
-import narrative_field_7 as nf
-from narrative_field_7.generator import generate_npc
-from narrative_field_7.interactive import build_ui, chat_turn, _new_session
+import narrative_field_8 as nf
+from narrative_field_8.generator import generate_npc
+from narrative_field_8.interactive import build_ui, chat_turn, _new_session
 
 ok = []
 
@@ -67,9 +70,9 @@ try:
     npc2.online.llm.chat_json = lambda s, u, temperature=0.8: {
         "attitude": "友好", "emotion": "平静", "goal": "扩展商路",
         "action": "招呼", "dialogue": "老朋友，来了。", "inner_conflict": ""}
-    # sleep 的 LLM 分支 mock
+    # sleep 的 LLM 分支 mock（v8 perceive 用"叙事同化"）
     def mock_sleep(system, user, temperature=0.3):
-        if "叙事压缩器" in system:
+        if "叙事同化" in system:
             return {"fragments": [{"content": "玩家今夜来谈生意"}]}
         if "再固化分析器" in system:
             return {"reconsolidated": False}

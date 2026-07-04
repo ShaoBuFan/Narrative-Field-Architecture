@@ -1,4 +1,4 @@
-// 后端契约类型（与 narrative_field_7/server.py + coggraph.py 对齐）
+// 后端契约类型（与 narrative_field_8/server.py + coggraph.py 对齐）
 
 export interface Template {
   label: string;

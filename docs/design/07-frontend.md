@@ -1,6 +1,7 @@
 # 07 · 前端
 
 > 本篇阐述 React 前端（`frontend/`）的架构、组件、状态管理、SSE 消费、图谱可视化。
+> v8 增量见 [`../settled/v8-migration.md`](../settled/v8-migration.md)
 
 ## 1. 技术栈
 

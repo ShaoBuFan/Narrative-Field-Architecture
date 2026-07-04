@@ -5,6 +5,7 @@
 ## 文档
 
 - [`note1.md`](note1.md) —— GPT 对 v3.0/v3.1 的设计级评审：先说结论，再逐点分析"向量量记忆系统 → 叙事认知系统"的进化、不足与下一步。
+- [`linda-session-report.md`](linda-session-report.md) —— linda 会话分析报告（32 轮 perceive / 5 次 sleep）：v8 非脚本涌现实证，暴露信念强度不追踪 tension 中转背叛等问题。
 
 ## 相关历史评审
 

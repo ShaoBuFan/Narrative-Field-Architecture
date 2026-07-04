@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
-"""FastAPI 后端烟雾测试：TestClient + mock LLM，不联网不烧 token。"""
+"""FastAPI 后端烟雾测试：TestClient + mock LLM，不联网不烧 token。
+
+v8：sleep 走 perceive（Encoding Loop，prompt 为"叙事同化"）而非 compress_and_store。
+"""
 import shutil, sys, traceback
 from fastapi.testclient import TestClient
-import narrative_field_7 as nf
-from narrative_field_7.server import app, _NPCS
+import narrative_field_8 as nf
+from narrative_field_8.server import app, _NPCS
 
 client = TestClient(app)
 ok = []
@@ -38,9 +41,9 @@ try:
     # chat_stream 逐字 yield 一段 JSON
     full = '{"attitude":"警惕","emotion":"矛盾","goal":"保护女儿","action":"后退","dialogue":"你来做什么。","inner_conflict":"他救过我又出卖过我"}'
     entry.npc.online.llm.chat_stream = lambda s, u, temperature=0.8: iter([full[:30], full[30:]])
-    # sleep 的 LLM 分支也 mock
+    # sleep 的 LLM 分支也 mock（v8 perceive 用"叙事同化"）
     def mock_sleep(s, u, temperature=0.3):
-        if "叙事压缩器" in s: return {"fragments": [{"content": "玩家今夜又来"}]}
+        if "叙事同化" in s: return {"fragments": [{"content": "玩家今夜又来"}]}
         if "再固化分析器" in s: return {"reconsolidated": False}
         if "叙事重组器" in s: return {"new_fragments": []}
         return {"edges": [{"idx": 0, "relation": "supports", "confidence": 0.85}]}

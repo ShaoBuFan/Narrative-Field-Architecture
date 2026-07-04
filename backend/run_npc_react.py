@@ -7,7 +7,7 @@
 生产：先 cd frontend && npm run build，再 python backend/run_npc_react.py，访问 :8000。
 """
 import uvicorn
-from narrative_field_7.server import app
+from narrative_field_8.server import app
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)

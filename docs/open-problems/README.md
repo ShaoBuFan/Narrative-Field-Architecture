@@ -4,4 +4,6 @@
 
 ## 问题清单
 
-- [编码幻觉（Encoding Hallucination）](encoding-hallucination.md) —— 压缩阶段 LLM 凭空捏造事实并持久化，污染下游 Belief/Goal。比回答幻觉更严重。
+- [编码幻觉（Encoding Hallucination）](encoding-hallucination.md) —— L1+L2 已由 v8 Encoding Loop 实现（压缩注入场 + 迭代收敛）；L3（Narrative Constraint Engine）未做。
+- [短期对话记忆缺失（No Short-Term Conversational Memory）](short-term-conversation-memory.md) —— 在线 prompt 只有当前轮 scene + 已有碎片激活，无对话历史；同一对话内刚说的内容（如一串数字）在 sleep 编码前回忆不出。设计缺口，非 bug。
+- [信念强度不追踪经由 tension 中转的背叛（Belief Strength Ignores Tension-Mediated Contradiction）](belief-strength-tension-gap.md) —— strength 只数 neutral 事件、contradicts 不翻转符号，tension 承载的矛盾对信念强度零贡献；linda 实测 trust 在被 6 条 tension contradicts（均触顶 3.0）否定时反升至 0.78。

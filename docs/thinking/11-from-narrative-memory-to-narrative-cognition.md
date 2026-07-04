@@ -248,7 +248,7 @@ Experience → Reading Focus → Narrative Assimilation → Narrative Constraint
 
 也就是说：Memory 不再只是保存过去，Memory 开始参与理解现在。
 
-> 与当前实现对照：当前 `compress_and_store()`（`backend/narrative_field_7/offline.py`）仍是纯存储式压缩，LLM 只看 raw 文本、无 Narrative 参与。上述五步流程是其目标形态，尚未实现。
+> 与当前实现对照：v8 已把 `compress_and_store` 重写为 `OfflineLoop.perceive`（Encoding Loop，`backend/narrative_field_8/offline.py`）——压缩现在注入持久场、迭代解释、预测误差收敛，上述五步流程的 L1+L2 已落地。L3（Narrative Constraint Engine）仍未实现。详见 `docs/settled/v8-migration.md`。
 
 ---
 

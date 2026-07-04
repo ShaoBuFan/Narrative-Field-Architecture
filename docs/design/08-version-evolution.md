@@ -1,6 +1,8 @@
 # 08 · 版本演进
 
 > 本篇梳理项目从 v2.0 理论到 v7.0 工程化的演进脉络，每个版本的设计决策与动机。历史代码与文档见 `../../archive/`。
+>
+> ⚠️ v8（ActivationRuntime + Encoding Loop + v8.2 reconsolidate 场连接）未收入本文，见 [`../settled/v8-migration.md`](../settled/v8-migration.md)。
 
 ## 演进时间线
 
