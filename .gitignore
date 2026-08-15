@@ -23,9 +23,12 @@ venv/
 .mypy_cache/
 
 # ── 前端 ──
-web/node_modules/
-web/dist/
-web/tsconfig.tsbuildinfo
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# ── 杂项测试数据 ──
+_kt/
 
 # ── IDE / OS ──
 .vscode/
